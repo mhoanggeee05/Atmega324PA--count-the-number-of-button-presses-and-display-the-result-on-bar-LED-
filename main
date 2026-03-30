@@ -1,0 +1,34 @@
+.ORG 0x00
+RJMP CONFIGURATION
+
+.ORG 0x50
+CONFIGURATION:
+    CLR R21           ; main counter
+
+    LDI R16, 0xFF
+    OUT DDRD, R16     ; PORTD as output (bar LED)
+    CBI DDRA, 0       ; PA0 as input (button)
+    SBI PORTA, 0      ; enable pull-up resistor on PA0
+
+LOOP_CHECK:
+    SBIC PINA, 0      ; skip if button not pressed
+    RJMP LOOP_CHECK   ; wait until pressed
+
+LOOP_PRESSED:
+    SBIS PINA, 0      ; skip if button not released
+    RJMP LOOP_PRESSED ; wait until released
+
+    INC R21           ; count++
+    CPI R21, 255
+    BREQ MAX_COUNT
+
+    RCALL BARLED_DISPLAY
+    RJMP LOOP_CHECK
+
+MAX_COUNT:
+    NOP
+    RJMP MAX_COUNT
+
+BARLED_DISPLAY:
+    OUT PORTD, R21    ; show binary count on bar LED
+    RET
